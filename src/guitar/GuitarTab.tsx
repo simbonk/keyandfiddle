@@ -12,6 +12,7 @@ import { SongPicker } from '../ui/SongPicker';
 import { useAnimationCanvas } from '../ui/useAnimationCanvas';
 import { safeBottom, screenSize } from '../ui/viewport';
 import { screenPxPerMm } from '../violin/touch/instrument';
+import { GuitarTunerModal } from './GuitarTuner';
 import { GUITAR_SIZES, GuitarState, drawGuitar, guitarLayout, type FallingChord } from './instrument';
 import {
   GUITAR_VOICES,
@@ -74,6 +75,7 @@ export function GuitarTab() {
   const [view, setView] = useState<View>('songs');
   const [song, setSong] = useState<Song | null | 'free'>(null);
   const [tip, setTip] = useState(false);
+  const [tuner, setTuner] = useState(false);
   const [opts, setOpts] = useState<GuitarOpts>(loadOpts);
   useEffect(() => {
     try {
@@ -121,6 +123,9 @@ export function GuitarTab() {
       ) : (
         <div className="banner gt-banner">
           <span>🎤 Prop the iPad up where you can see it and play your guitar. I listen and wait for each note.</span>
+          <button className="btn small ghost" onClick={() => setTuner(true)}>
+            <Icon name="tuner" size={16} /> Tune first
+          </button>
         </div>
       )}
       {tip && <MirrorTip onDone={() => setTip(false)} />}
@@ -191,6 +196,17 @@ export function GuitarTab() {
       {!play && view === 'settings' && (
         <div className="settings-page">
           <div className="panel slim settings-list">
+            <div className="opt-row">
+              <span>
+                <b>Tuner</b>
+                <span className="muted small tv-hint">Tune your real guitar first: pluck each string and I'll listen</span>
+              </span>
+              <button className="btn primary" onClick={() => setTuner(true)}>
+                <Icon name="tuner" size={18} /> Tune my guitar
+              </button>
+            </div>
+          </div>
+          <div className="panel slim settings-list">
             <b>Touch guitar</b>
             <SizeRow opts={opts} setOpts={setOpts} />
             <GuitarToggles opts={opts} setOpts={setOpts} />
@@ -217,6 +233,7 @@ export function GuitarTab() {
           {tip && <MirrorTip onDone={() => setTip(false)} />}
         </div>
       )}
+      {tuner && <GuitarTunerModal onClose={() => setTuner(false)} />}
     </div>
   );
 }
@@ -438,6 +455,7 @@ function GuitarPlay({
 
   const micStatus = useMicStatus();
   const [showOpts, setShowOpts] = useState(false);
+  const [tuning, setTuning] = useState(false);
   const [mode, setMode] = useState<Mode>('wait');
   const [running, setRunning] = useState(false);
   const [done, setDone] = useState(false);
@@ -924,6 +942,11 @@ function GuitarPlay({
                   <Icon name="help" size={18} /> How to hold it
                 </button>
               )}
+              {real && st.songBeat <= -3 && (
+                <button className="btn" onClick={() => setTuning(true)}>
+                  <Icon name="tuner" size={18} /> Tune first
+                </button>
+              )}
               <button className="btn" onClick={onExit}>
                 Songs
               </button>
@@ -1006,6 +1029,19 @@ function GuitarPlay({
                     <span>Mic boost</span>
                     <MicBoostSelect bare />
                   </div>
+                  <div className="opt-row">
+                    <span>Tuner</span>
+                    <button
+                      className="btn small"
+                      onClick={() => {
+                        setShowOpts(false);
+                        stop();
+                        setTuning(true);
+                      }}
+                    >
+                      <Icon name="tuner" size={16} /> Tune my guitar
+                    </button>
+                  </div>
                   <Toggle label="Note names" on={opts.names} set={(v) => setOpts((o) => ({ ...o, names: v }))} />
                 </>
               ) : (
@@ -1029,6 +1065,7 @@ function GuitarPlay({
           </div>,
           document.body,
         )}
+      {tuning && <GuitarTunerModal onClose={() => setTuning(false)} />}
       {!real && !opts.tipSeen && <MirrorTip onDone={() => setOpts((o) => ({ ...o, tipSeen: true }))} />}
 
     </div>

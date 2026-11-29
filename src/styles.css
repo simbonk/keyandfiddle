@@ -3050,6 +3050,16 @@ select option {
 .gt-play:not(.gt-turned) {
   padding-bottom: calc(6px + var(--safe-b));
 }
+/* the play bar sits along the top: keep it below the status bar (clock, battery,
+   the orange microphone dot), which iPadOS draws over the page */
+.gt-play:not(.gt-turned) {
+  padding-top: max(6px, env(safe-area-inset-top));
+}
+@media (pointer: coarse) and (min-width: 700px) and (min-height: 600px) {
+  .gt-play:not(.gt-turned) {
+    padding-top: max(30px, calc(env(safe-area-inset-top) + 6px));
+  }
+}
 .gt-play.gt-turned {
   padding: 4px 8px 4px;
 }
@@ -3090,4 +3100,41 @@ select option {
   flex-wrap: wrap;
   gap: 8px;
   justify-content: center;
+}
+
+/* guitar tuner */
+.tuner-title {
+  font-size: 18px;
+}
+.pluck-hand {
+  display: inline-block;
+  font-size: 30px;
+  animation: pluckmove 0.9s ease-in-out infinite;
+}
+@keyframes pluckmove {
+  0%,
+  60%,
+  100% {
+    transform: translateY(0);
+  }
+  30% {
+    transform: translateY(10px);
+  }
+}
+.guitar-art .key-turn {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: keyturn 1.2s ease-in-out infinite alternate;
+}
+@keyframes keyturn {
+  to {
+    transform: scaleY(0.45);
+  }
+}
+@media (max-width: 600px), (max-height: 600px) {
+  .tuner-sheet .string-btn {
+    width: 46px;
+    height: 46px;
+    font-size: 21px;
+  }
 }
